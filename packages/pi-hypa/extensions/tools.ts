@@ -392,8 +392,12 @@ async function toToolText(result: HypaExecResult, command: string, preferTail = 
   };
 }
 
-export function registerHypaTools(pi: PiApi, config: HypaPiConfig) {
-  pi.registerTool({
+export function registerHypaTools(pi: PiApi, config: HypaPiConfig, enabledTools?: ReadonlySet<string>) {
+  const registerTool = (definition: Record<string, unknown> & { execute: PiToolExecute }) => {
+    if (!enabledTools || enabledTools.has(definition.name as string)) pi.registerTool(definition);
+  };
+
+  registerTool({
     name: "hypa_shell",
     label: "hypa_shell",
     description: `Run shell commands through Hypa compression. Output is truncated to ${DEFAULT_MAX_LINES} lines or ${formatSize(DEFAULT_MAX_BYTES)} with full output saved when needed.`,
@@ -415,7 +419,7 @@ export function registerHypaTools(pi: PiApi, config: HypaPiConfig) {
     },
   });
 
-  pi.registerTool({
+  registerTool({
     name: "hypa_read",
     label: "hypa_read",
     description: `Read a file through Hypa compression. Supports offset/limit line slices. Output is truncated to ${DEFAULT_MAX_LINES} lines or ${formatSize(DEFAULT_MAX_BYTES)} with full output saved when needed.`,
@@ -436,7 +440,7 @@ export function registerHypaTools(pi: PiApi, config: HypaPiConfig) {
     },
   });
 
-  pi.registerTool({
+  registerTool({
     name: "hypa_grep",
     label: "hypa_grep",
     description: `Search file contents with ripgrep through Hypa compression. Output is truncated to ${DEFAULT_MAX_LINES} lines or ${formatSize(DEFAULT_MAX_BYTES)} with full output saved when needed.`,
@@ -455,7 +459,7 @@ export function registerHypaTools(pi: PiApi, config: HypaPiConfig) {
     },
   });
 
-  pi.registerTool({
+  registerTool({
     name: "hypa_find",
     label: "hypa_find",
     description: `Find files through Hypa compression. Output is truncated to ${DEFAULT_MAX_LINES} lines or ${formatSize(DEFAULT_MAX_BYTES)} with full output saved when needed.`,
@@ -478,7 +482,7 @@ export function registerHypaTools(pi: PiApi, config: HypaPiConfig) {
     },
   });
 
-  pi.registerTool({
+  registerTool({
     name: "hypa_ls",
     label: "hypa_ls",
     description: `List directory contents through Hypa compression. Output is truncated to ${DEFAULT_MAX_LINES} lines or ${formatSize(DEFAULT_MAX_BYTES)} with full output saved when needed.`,

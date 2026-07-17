@@ -1,7 +1,19 @@
 import test from "node:test";
 import { homedir } from "node:os";
 import assert from "node:assert/strict";
-import { buildFindCommand, buildGrepCommand, buildLsCommand, buildReadCommand, limitStdoutLines, shellQuote } from "../extensions/tools.js";
+import { buildFindCommand, buildGrepCommand, buildLsCommand, buildReadCommand, limitStdoutLines, registerHypaTools, shellQuote } from "../extensions/tools.js";
+
+test("registerHypaTools exposes only explicitly enabled tools", () => {
+  const names: string[] = [];
+  const pi = {
+    exec: async () => ({ stdout: "", stderr: "", code: 0 }),
+    registerTool: (definition: Record<string, unknown>) => names.push(definition.name as string),
+  };
+
+  registerHypaTools(pi as never, {} as never, new Set(["hypa_read", "hypa_grep"]));
+
+  assert.deepEqual(names, ["hypa_read", "hypa_grep"]);
+});
 
 test("shellQuote protects spaces and single quotes on POSIX", () => {
   assert.equal(shellQuote("simple/path", "linux"), "simple/path");

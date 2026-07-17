@@ -38,5 +38,4 @@ export interface HypaDiagnostics {
   configFilePath?: string;
   binary: string;
   resolvedBinary: string;
-  lastRewrite?: RewriteStatus;
 }
